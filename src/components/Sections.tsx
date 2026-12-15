@@ -53,7 +53,7 @@ export function Manifesto() {
         </p>
         <div ref={ref} className="manifesto-text" style={{ ['--n' as string]: words.length }}>
           {words.map((w, i) => (
-            <span key={i} style={{ ['--i' as string]: i }} className={/system|sistema|code|código|convierte|converts/i.test(w) ? 'hl' : ''}>
+            <span key={i} style={{ ['--i' as string]: i }} className={/system|sistema|code|código|convierte|converts|software/i.test(w) ? 'hl' : ''}>
               {w}{' '}
             </span>
           ))}

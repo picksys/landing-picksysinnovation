@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { content, type Content, type Lang } from './content';
+import { site, type Content, type Lang } from './content';
+import { detectVariant, getContent, type Variant } from './variants';
 
-type Ctx = { lang: Lang; t: Content; setLang: (l: Lang) => void };
+type Ctx = { lang: Lang; variant: Variant; t: Content; setLang: (l: Lang) => void };
 const LanguageContext = createContext<Ctx | null>(null);
 const KEY = 'picksys-lang';
+
+/** Which landing this is. Decided by the URL path, so it never changes during a visit. */
+const variant = detectVariant(window.location.pathname);
 
 function initialLang(): Lang {
   try {
@@ -33,14 +37,25 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const t = useMemo(() => getContent(variant, lang), [lang]);
+
   useEffect(() => {
-    const t = content[lang];
+    // Alternate landings are for comparison: keep them out of search results and point at the main page.
+    if (variant === 'restaurants') return;
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    document.head.appendChild(robots);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${site.domain}/`);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.title = t.meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
-  }, [lang]);
+  }, [lang, t]);
 
-  const value = useMemo(() => ({ lang, t: content[lang], setLang }), [lang, setLang]);
+  const value = useMemo(() => ({ lang, variant, t, setLang }), [lang, t, setLang]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 

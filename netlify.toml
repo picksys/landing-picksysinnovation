@@ -24,3 +24,19 @@
   to = "https://picksysinnovation.com/:splat"
   status = 301
   force = true
+
+# Alternate landings: same app, different copy (see src/i18n/variants.ts)
+[[redirects]]
+  from = "/landing1"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/landing2"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/landing3"
+  to = "/index.html"
+  status = 200

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useLang } from '../i18n/LanguageContext';
-import { content, site, type Question } from '../i18n/content';
+import { site, type Question } from '../i18n/content';
+import { getContent } from '../i18n/variants';
 import { SectionHead } from './Sections';
 import { Arrow } from './icons';
 
@@ -12,7 +13,7 @@ const SCALE = Array.from({ length: 11 }, (_, i) => String(i));
 
 /** Replica of the Tally survey (tally.so/r/GeKZMO): 2 pages, required questions, conditional follow-ups. */
 export default function Contact() {
-  const { t, lang } = useLang();
+  const { t, lang, variant } = useLang();
   const c = t.contact;
   const questions = c.questions as Question[];
   const total = c.steps.length;
@@ -68,7 +69,7 @@ export default function Contact() {
     if (step < total - 1) return go(step + 1);
 
     // Keys always in English so the team reads the same labels whatever language the visitor used.
-    const enQ = content.en.contact.questions as Question[];
+    const enQ = getContent(variant, 'en').contact.questions as Question[];
     const data = new FormData();
     let n = 0;
     questions.forEach((q, i) => {
@@ -78,6 +79,7 @@ export default function Contact() {
       data.set(`${n}. ${enQ[i].q}`, visible(q) ? (Array.isArray(v) ? v.join(', ') : (v ?? '')) : '');
     });
     data.set('language', lang);
+    data.set('landing', variant);
     if (answers.email) data.set('_replyto', String(answers.email));
     data.set('_subject', `Survey response: ${answers.niche || answers.trade || ''}`);
 
